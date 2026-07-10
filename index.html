@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#0e6f68" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="스피너 설계도" />
+    <title>디폼블럭 피젯 스피너 설계도</title>
+    <style>
+:root {
+  color-scheme: light;
+  --bg: #f7f7f2;
+  --ink: #202124;
+  --muted: #6b6f76;
+  --line: #d6d9d2;
+  --panel: #ffffff;
+  --tool: #0e6f68;
+  --tool-dark: #094d48;
+  --focus: #e94c77;
+  --shadow: 0 14px 34px rgba(20, 24, 31, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100svh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  overscroll-behavior-y: none;
+  font-family:
+    Pretendard,
+    "Noto Sans KR",
+    "Apple SD Gothic Neo",
+    Segoe UI,
+    sans-serif;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  touch-action: manipulation;
+}
+
+button {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  min-height: 44px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: #9eb7b2;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgba(233, 76, 119, 0.35);
+  outline-offset: 2px;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 18px;
+  min-height: 100vh;
+  padding: 18px;
+}
+
+.workspace {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 14px;
+  background: #eceee8;
+  border: 1px solid var(--line);
+}
+
+.canvas-wrap {
+  width: min(100%, calc(100vh - 64px));
+  max-width: 900px;
+  aspect-ratio: 1;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.tool-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  padding: 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+.brand-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: start;
+}
+
+h1 {
+  margin: 0;
+  font-size: 23px;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.mobile-tip {
+  display: none;
+}
+
+.icon-btn {
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
+  font-size: 25px;
+}
+
+.control-group {
+  display: grid;
+  gap: 9px;
+}
+
+.control-group label,
+.label {
+  color: #363a3f;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+select,
+input[type="number"] {
+  width: 100%;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  padding: 0 10px;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.segment.active {
+  background: var(--tool);
+  border-color: var(--tool);
+  color: #fff;
+}
+
+.palette {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 312px;
+  overflow: auto;
+  padding-right: 2px;
+}
+
+.swatch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 5px 6px;
+  text-align: left;
+  overflow: hidden;
+  border-radius: 7px;
+  background: #fff;
+}
+
+.swatch.active::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 2px solid var(--focus);
+  border-radius: 5px;
+  pointer-events: none;
+}
+
+.swatch-chip {
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(32, 33, 36, 0.34);
+  border-radius: 50%;
+  background: var(--swatch-bg);
+}
+
+.white-swatch .swatch-chip,
+.transparent-swatch .swatch-chip {
+  background:
+    linear-gradient(45deg, rgba(210, 214, 218, 0.7) 25%, transparent 25% 75%, rgba(210, 214, 218, 0.7) 75%),
+    linear-gradient(45deg, rgba(210, 214, 218, 0.7) 25%, transparent 25% 75%, rgba(210, 214, 218, 0.7) 75%),
+    var(--swatch-bg);
+  background-position:
+    0 0,
+    5px 5px,
+    0 0;
+  background-size:
+    10px 10px,
+    10px 10px,
+    auto;
+}
+
+.swatch-name {
+  min-width: 0;
+  color: #282c31;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.swatch-name em {
+  display: inline-block;
+  margin-left: 3px;
+  padding: 1px 3px;
+  border-radius: 4px;
+  background: #dfff79;
+  color: #335000;
+  font-style: normal;
+  font-size: 9px;
+}
+
+.custom-color {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+input[type="color"] {
+  width: 74px;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  padding: 4px;
+}
+
+.two-cols {
+  grid-template-columns: 1fr 1fr;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+}
+
+.check-row input {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--tool);
+}
+
+.action-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+#downloadPngBtn,
+#shareBtn,
+#printBtn {
+  background: var(--tool-dark);
+  border-color: var(--tool-dark);
+  color: #fff;
+}
+
+.count-strip {
+  display: grid;
+  grid-template-columns: max-content max-content max-content max-content;
+  gap: 6px;
+  align-items: baseline;
+  padding-top: 4px;
+  color: var(--muted);
+}
+
+.count-strip strong {
+  color: var(--ink);
+  font-size: 24px;
+}
+
+.print-frame {
+  position: fixed;
+  right: -10px;
+  bottom: -10px;
+  width: 1px;
+  height: 1px;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 860px) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .app-shell {
+    height: 100svh;
+    height: 100dvh;
+    min-height: 0;
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) minmax(300px, 44dvh);
+    gap: 0;
+    padding: 0;
+  }
+
+  .workspace {
+    min-height: 0;
+    overflow: hidden;
+    padding:
+      max(8px, env(safe-area-inset-top))
+      max(8px, env(safe-area-inset-right))
+      8px
+      max(8px, env(safe-area-inset-left));
+    border: 0;
+  }
+
+  .canvas-wrap {
+    width: min(100%, calc(56dvh - 16px));
+    max-width: 100%;
+    max-height: 100%;
+    box-shadow: 0 5px 18px rgba(20, 24, 31, 0.14);
+  }
+
+  .tool-panel {
+    min-height: 0;
+    gap: 14px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding:
+      12px
+      max(12px, env(safe-area-inset-right))
+      calc(14px + env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-left));
+    border-width: 1px 0 0;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -8px 26px rgba(20, 24, 31, 0.12);
+    z-index: 2;
+  }
+
+  .brand-row {
+    position: sticky;
+    top: -12px;
+    z-index: 5;
+    margin: -12px -12px 0;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.96);
+    border-bottom: 1px solid rgba(214, 217, 210, 0.8);
+    backdrop-filter: blur(10px);
+  }
+
+  h1 {
+    font-size: 19px;
+  }
+
+  .brand-row p {
+    margin-top: 3px;
+    font-size: 12px;
+  }
+
+  .mobile-tip {
+    display: block;
+    color: var(--tool-dark);
+    font-weight: 700;
+  }
+
+  .icon-btn {
+    width: 48px;
+    min-width: 48px;
+    min-height: 48px;
+  }
+
+  .segment,
+  .action-grid button {
+    min-height: 46px;
+  }
+
+  .palette {
+    grid-template-columns: none;
+    grid-template-rows: repeat(2, 46px);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(92px, 110px);
+    gap: 7px;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 2px 8px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+  }
+
+  .swatch {
+    min-height: 44px;
+    scroll-snap-align: start;
+  }
+
+  .swatch-name {
+    font-size: 10.5px;
+  }
+
+  .option-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .check-row {
+    min-height: 44px;
+  }
+
+  .check-row input {
+    width: 22px;
+    height: 22px;
+  }
+
+  .action-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .count-strip {
+    padding-bottom: 4px;
+  }
+}
+
+@media (max-width: 860px) and (orientation: landscape) and (max-height: 520px) {
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr) minmax(330px, 44vw);
+    grid-template-rows: 1fr;
+  }
+
+  .workspace {
+    padding:
+      max(8px, env(safe-area-inset-top))
+      8px
+      max(8px, env(safe-area-inset-bottom))
+      max(8px, env(safe-area-inset-left));
+  }
+
+  .canvas-wrap {
+    width: min(100%, calc(100dvh - 16px));
+  }
+
+  .tool-panel {
+    height: 100dvh;
+    border-width: 0 0 0 1px;
+    border-radius: 18px 0 0 18px;
+    box-shadow: -8px 0 26px rgba(20, 24, 31, 0.12);
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 9mm;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .app-shell {
+    display: block;
+    min-height: auto;
+    padding: 0;
+  }
+
+  .tool-panel {
+    display: none;
+  }
+
+  .workspace {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: #fff;
+  }
+
+  .canvas-wrap {
+    width: var(--print-size, 184mm);
+    max-width: 100%;
+    box-shadow: none;
+    margin: 0 auto;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace" aria-label="설계도">
+        <div class="canvas-wrap">
+          <canvas id="board" width="1600" height="1600" aria-label="디폼블럭 설계도"></canvas>
+        </div>
+      </section>
+
+      <aside class="tool-panel" aria-label="도구">
+        <div class="brand-row">
+          <div>
+            <h1>디폼블럭 스피너</h1>
+            <p id="statusText" role="status" aria-live="polite">전체 보드형 · 중앙 2x2 베어링 구멍 잠금</p>
+            <p class="mobile-tip">손가락으로 누르거나 드래그해 색칠 · 자동 저장</p>
+          </div>
+          <button class="icon-btn" id="undoBtn" title="되돌리기" aria-label="되돌리기">↶</button>
+        </div>
+
+        <div class="control-group">
+          <span class="label">도구</span>
+          <div class="segmented" role="group" aria-label="작업 도구">
+            <button class="segment active" data-tool="paint">색칠</button>
+            <button class="segment" data-tool="erase">흰색</button>
+            <button class="segment" data-tool="toggle">블럭</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="label">색상</span>
+          <div class="palette" id="palette" aria-label="색상 팔레트"></div>
+          <label class="custom-color">
+            <span>직접</span>
+            <input id="colorInput" type="color" value="#58bfe8" />
+          </label>
+        </div>
+
+        <div class="control-group two-cols">
+          <label>
+            격자
+            <input id="gridSize" type="number" min="15" max="31" step="2" value="21" />
+          </label>
+          <label>
+            블럭 mm
+            <input id="blockMm" type="number" min="5" max="12" step="0.5" value="8" />
+          </label>
+        </div>
+
+        <div class="control-group option-grid">
+          <label class="check-row">
+            <input id="showNumbers" type="checkbox" />
+            <span>행/열 번호</span>
+          </label>
+          <label class="check-row">
+            <input id="highContrast" type="checkbox" checked />
+            <span>진한 외곽선</span>
+          </label>
+        </div>
+
+        <div class="action-grid">
+          <button id="clearColorsBtn">색 지우기</button>
+          <button id="resetBtn">처음으로</button>
+          <button id="downloadPngBtn">그림 저장</button>
+          <button id="shareBtn" hidden>공유</button>
+          <button id="printBtn">인쇄</button>
+        </div>
+
+        <div class="count-strip" aria-label="블럭 수">
+          <strong id="totalCount">0</strong>
+          <span>개</span>
+          <strong id="colorCount">0</strong>
+          <span>색</span>
+        </div>
+      </aside>
+    </main>
+
+    <script>
+const canvas = document.getElementById("board");
+const ctx = canvas.getContext("2d");
+
+const paletteEl = document.getElementById("palette");
+const colorInput = document.getElementById("colorInput");
+const statusText = document.getElementById("statusText");
+const totalCountEl = document.getElementById("totalCount");
+const colorCountEl = document.getElementById("colorCount");
+const gridSizeInput = document.getElementById("gridSize");
+const blockMmInput = document.getElementById("blockMm");
+const showNumbersInput = document.getElementById("showNumbers");
+const highContrastInput = document.getElementById("highContrast");
+const shareBtn = document.getElementById("shareBtn");
+
+const WHITE = "#ffffff";
+const HOLE = null;
+const STORAGE_KEY = "deform-spinner-plan-mobile-v1";
+const colors = [
+  { name: "하늘색", value: "#58bfe8" },
+  { name: "연두색", value: "#9bd55b" },
+  { name: "검정색", value: "#171717" },
+  { name: "핑크색", value: "#f35f95" },
+  { name: "초록색", value: "#248c4c" },
+  { name: "주황색", value: "#f2792a" },
+  { name: "회색", value: "#96999b" },
+  { name: "빨강색", value: "#e53935" },
+  { name: "노랑색", value: "#ffd63d" },
+  { name: "파랑색", value: "#2675d9" },
+  { name: "아이보리색", value: "#f4efd9" },
+  { name: "갈색", value: "#8b4f35" },
+  { name: "흰색", value: "#ffffff" },
+  { name: "연갈색", value: "#c89468" },
+  { name: "연분홍색", value: "#ffadc8" },
+  { name: "분홍색", value: "#e85b8d" },
+  { name: "연한파랑색", value: "#9ddcf4" },
+  { name: "연한초록색", value: "#bfe8a8" },
+  { name: "보라색", value: "#7b58ca" },
+  { name: "미색", value: "#f8f1cf" },
+  { name: "피치색", value: "#ffc7a6" },
+  { name: "투명흰색", value: "#edf7fb", transparent: true },
+  { name: "연보라", value: "#c3a7ef" },
+  { name: "파스텔하늘색", value: "#b7e8f5" },
+  { name: "남색", value: "#233f90" },
+  { name: "6색 투명혼합", value: "#a7e5f1", mix: ["#edf7fb", "#ff9ec5", "#a5ed8e", "#9ddcf4", "#fff47a", "#c3a7ef"], transparent: true },
+  { name: "10색 파스텔혼합", value: "#f5c7d8", mix: ["#f5c7d8", "#b7e8f5", "#bfe8a8", "#f8f1cf", "#c3a7ef", "#ffc7a6"] },
+  { name: "진회색", value: "#50555a" },
+  { name: "청록색", value: "#139a8f" },
+  { name: "밤색", value: "#5f362d" },
+  { name: "연한노랑색", value: "#fff3a8" },
+  { name: "금색", value: "#d6a928" },
+  { name: "은색", value: "#c9cdd1" },
+  { name: "감귤색", value: "#ff9f1c" },
+  { name: "옥색", value: "#82d4c8" },
+  { name: "페리윙클블루", value: "#8d9be8" },
+  { name: "야광혼합", value: "#cfff7a", mix: ["#dfff79", "#aaff8f", "#91f5ff", "#ffd6ec"], glow: true },
+];
+
+let gridSize = 21;
+let selectedColor = "#58bfe8";
+let tool = "paint";
+let cells = [];
+let history = [];
+let isDrawing = false;
+let lastTouched = "";
+let saveTimer = 0;
+let resizeFrame = 0;
+
+function centerPair(size = gridSize) {
+  const a = Math.floor(size / 2) - 1;
+  return [a, a + 1];
+}
+
+function isBearingHole(x, y, size = gridSize) {
+  const [a, b] = centerPair(size);
+  return (x === a || x === b) && (y === a || y === b);
+}
+
+function makeGrid(fill = HOLE) {
+  return Array.from({ length: gridSize }, () => Array.from({ length: gridSize }, () => fill));
+}
+
+function cloneGrid(source = cells) {
+  return source.map((row) => row.slice());
+}
+
+function pushHistory() {
+  history.push(cloneGrid());
+  if (history.length > 40) history.shift();
+}
+
+function scheduleSave() {
+  window.clearTimeout(saveTimer);
+  saveTimer = window.setTimeout(() => {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          version: 1,
+          gridSize,
+          selectedColor,
+          tool,
+          cells,
+          blockMm: blockMmInput.value,
+          showNumbers: showNumbersInput.checked,
+          highContrast: highContrastInput.checked,
+        }),
+      );
+    } catch (error) {
+      // 일부 모바일 파일 뷰어는 저장소를 차단할 수 있으므로 작업은 계속 허용한다.
+    }
+  }, 160);
+}
+
+function loadSavedState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    const size = Number(saved?.gridSize);
+    const validGrid =
+      Number.isInteger(size) &&
+      size >= 15 &&
+      size <= 31 &&
+      size % 2 === 1 &&
+      Array.isArray(saved?.cells) &&
+      saved.cells.length === size &&
+      saved.cells.every(
+        (row) =>
+          Array.isArray(row) &&
+          row.length === size &&
+          row.every((cell) => cell === HOLE || typeof cell === "string"),
+      );
+
+    if (!validGrid) return false;
+
+    gridSize = size;
+    cells = saved.cells.map((row) => row.slice());
+    selectedColor = /^#[0-9a-f]{6}$/i.test(saved.selectedColor || "") ? saved.selectedColor : selectedColor;
+    tool = ["paint", "erase", "toggle"].includes(saved.tool) ? saved.tool : tool;
+    gridSizeInput.value = String(gridSize);
+    blockMmInput.value = String(saved.blockMm || 8);
+    showNumbersInput.checked = Boolean(saved.showNumbers);
+    highContrastInput.checked = saved.highContrast !== false;
+    colorInput.value = selectedColor;
+    restoreHoleLock();
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+function restoreHoleLock() {
+  for (let y = 0; y < gridSize; y += 1) {
+    for (let x = 0; x < gridSize; x += 1) {
+      if (isBearingHole(x, y)) cells[y][x] = HOLE;
+    }
+  }
+}
+
+function loadWholeBoard() {
+  history = [];
+  cells = makeGrid(WHITE);
+  restoreHoleLock();
+  draw();
+}
+
+function createPalette() {
+  paletteEl.innerHTML = "";
+  colors.forEach((color) => {
+    const btn = document.createElement("button");
+    btn.className = "swatch";
+    btn.type = "button";
+    btn.title = color.glow ? `${color.name} (야광)` : color.name;
+    btn.dataset.color = color.value;
+    btn.style.setProperty("--swatch-color", color.value);
+    if (color.mix) {
+      btn.style.setProperty("--swatch-bg", `linear-gradient(135deg, ${color.mix.join(", ")})`);
+    } else {
+      btn.style.setProperty("--swatch-bg", color.value);
+    }
+    btn.innerHTML = `<span class="swatch-chip"></span><span class="swatch-name">${color.glow ? `${color.name}<em>야광</em>` : color.name}</span>`;
+    if (color.value === selectedColor) btn.classList.add("active");
+    if (color.value === WHITE) btn.classList.add("white-swatch");
+    if (color.transparent) btn.classList.add("transparent-swatch");
+    btn.addEventListener("click", () => {
+      selectedColor = color.value;
+      colorInput.value = color.value;
+      setTool(color.value === WHITE ? "erase" : "paint");
+      refreshPalette();
+    });
+    paletteEl.appendChild(btn);
+  });
+}
+
+function refreshPalette() {
+  document.querySelectorAll(".swatch").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.color.toLowerCase() === selectedColor.toLowerCase());
+  });
+}
+
+function setTool(nextTool) {
+  tool = nextTool;
+  document.querySelectorAll(".segment").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.tool === tool);
+  });
+  scheduleSave();
+}
+
+function resizeCanvasBacking() {
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const scale = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+  const width = Math.round(rect.width * scale);
+  const height = Math.round(rect.height * scale);
+  if (canvas.width === width && canvas.height === height) return;
+  canvas.width = width;
+  canvas.height = height;
+  draw();
+}
+
+function queueCanvasResize() {
+  window.cancelAnimationFrame(resizeFrame);
+  resizeFrame = window.requestAnimationFrame(resizeCanvasBacking);
+}
+
+function blockPath(context, x, y, size) {
+  const s = size;
+  const right = x + s;
+  const bottom = y + s;
+  context.beginPath();
+  context.moveTo(x + s * 0.18, y + s * 0.1);
+  context.lineTo(x + s * 0.25, y + s * 0.1);
+  context.quadraticCurveTo(x + s * 0.29, y - s * 0.02, x + s * 0.36, y + s * 0.1);
+  context.lineTo(x + s * 0.43, y + s * 0.1);
+  context.quadraticCurveTo(x + s * 0.5, y - s * 0.03, x + s * 0.57, y + s * 0.1);
+  context.lineTo(x + s * 0.64, y + s * 0.1);
+  context.quadraticCurveTo(x + s * 0.71, y - s * 0.02, x + s * 0.75, y + s * 0.1);
+  context.lineTo(x + s * 0.9, y + s * 0.1);
+  context.lineTo(x + s * 0.9, y + s * 0.25);
+  context.quadraticCurveTo(right + s * 0.02, y + s * 0.29, x + s * 0.9, y + s * 0.36);
+  context.lineTo(x + s * 0.9, y + s * 0.43);
+  context.quadraticCurveTo(right + s * 0.03, y + s * 0.5, x + s * 0.9, y + s * 0.57);
+  context.lineTo(x + s * 0.9, y + s * 0.64);
+  context.quadraticCurveTo(right + s * 0.02, y + s * 0.71, x + s * 0.9, y + s * 0.75);
+  context.lineTo(x + s * 0.9, bottom - s * 0.18);
+  context.lineTo(right - s * 0.18, bottom - s * 0.1);
+  context.lineTo(right - s * 0.25, bottom - s * 0.1);
+  context.quadraticCurveTo(x + s * 0.71, bottom + s * 0.02, x + s * 0.64, bottom - s * 0.1);
+  context.lineTo(x + s * 0.57, bottom - s * 0.1);
+  context.quadraticCurveTo(x + s * 0.5, bottom + s * 0.03, x + s * 0.43, bottom - s * 0.1);
+  context.lineTo(x + s * 0.36, bottom - s * 0.1);
+  context.quadraticCurveTo(x + s * 0.29, bottom + s * 0.02, x + s * 0.25, bottom - s * 0.1);
+  context.lineTo(x + s * 0.1, bottom - s * 0.1);
+  context.lineTo(x + s * 0.1, bottom - s * 0.25);
+  context.quadraticCurveTo(x - s * 0.02, y + s * 0.71, x + s * 0.1, y + s * 0.64);
+  context.lineTo(x + s * 0.1, y + s * 0.57);
+  context.quadraticCurveTo(x - s * 0.03, y + s * 0.5, x + s * 0.1, y + s * 0.43);
+  context.lineTo(x + s * 0.1, y + s * 0.36);
+  context.quadraticCurveTo(x - s * 0.02, y + s * 0.29, x + s * 0.1, y + s * 0.25);
+  context.lineTo(x + s * 0.1, y + s * 0.18);
+  context.closePath();
+}
+
+function drawBlock(context, x, y, size, color, lineWidth, contrast) {
+  blockPath(context, x, y, size);
+  context.fillStyle = color;
+  context.fill();
+  context.strokeStyle = contrast ? "#353735" : "#b8bdb5";
+  context.lineWidth = lineWidth;
+  context.stroke();
+
+  context.beginPath();
+  context.arc(x + size / 2, y + size / 2, size * 0.27, 0, Math.PI * 2);
+  context.strokeStyle = contrast ? "rgba(28,30,29,0.72)" : "rgba(120,125,118,0.7)";
+  context.lineWidth = lineWidth * 0.85;
+  context.stroke();
+
+  context.beginPath();
+  context.arc(x + size / 2, y + size / 2, size * 0.18, 0, Math.PI * 2);
+  context.strokeStyle = "rgba(255,255,255,0.5)";
+  context.lineWidth = Math.max(1, lineWidth * 0.45);
+  context.stroke();
+}
+
+function drawTo(context, width, height, options = {}) {
+  const margin = options.numbered ? width * 0.08 : width * 0.035;
+  const boardSize = Math.min(width, height) - margin * 2;
+  const cell = boardSize / gridSize;
+  const x0 = (width - boardSize) / 2;
+  const y0 = (height - boardSize) / 2;
+  const contrast = options.contrast ?? highContrastInput.checked;
+
+  context.clearRect(0, 0, width, height);
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, width, height);
+
+  context.save();
+  context.translate(x0, y0);
+  for (let y = 0; y < gridSize; y += 1) {
+    for (let x = 0; x < gridSize; x += 1) {
+      const color = cells[y][x];
+      if (color === HOLE) continue;
+      drawBlock(context, x * cell, y * cell, cell, color, Math.max(1.2, cell * 0.035), contrast);
+    }
+  }
+
+  const [a] = centerPair();
+  context.strokeStyle = "#d24d57";
+  context.lineWidth = Math.max(2, cell * 0.055);
+  context.setLineDash([cell * 0.2, cell * 0.15]);
+  context.strokeRect(a * cell + cell * 0.08, a * cell + cell * 0.08, cell * 1.84, cell * 1.84);
+  context.setLineDash([]);
+
+  if (options.numbered) {
+    context.fillStyle = "#565b60";
+    context.font = `${Math.max(10, cell * 0.34)}px sans-serif`;
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    for (let i = 0; i < gridSize; i += 1) {
+      context.fillText(String(i + 1), i * cell + cell * 0.47, -cell * 0.45);
+      context.fillText(String(i + 1), -cell * 0.45, i * cell + cell * 0.47);
+    }
+  }
+  context.restore();
+}
+
+function draw() {
+  drawTo(ctx, canvas.width, canvas.height, {
+    numbered: showNumbersInput.checked,
+    contrast: highContrastInput.checked,
+  });
+  updateCounts();
+  scheduleSave();
+}
+
+function updateCounts() {
+  let total = 0;
+  const used = new Set();
+  cells.flat().forEach((cell) => {
+    if (cell === HOLE) return;
+    total += 1;
+    used.add(cell.toLowerCase());
+  });
+  totalCountEl.textContent = String(total);
+  colorCountEl.textContent = String(used.size);
+  statusText.textContent = "전체 보드형 · 중앙 2x2 베어링 구멍 잠금";
+}
+
+function pointerToCell(event) {
+  const rect = canvas.getBoundingClientRect();
+  const side = Math.min(rect.width, rect.height);
+  const numbered = showNumbersInput.checked;
+  const margin = numbered ? side * 0.08 : side * 0.035;
+  const boardSize = side - margin * 2;
+  const x0 = (rect.width - boardSize) / 2;
+  const y0 = (rect.height - boardSize) / 2;
+  const x = Math.floor(((event.clientX - rect.left - x0) / boardSize) * gridSize);
+  const y = Math.floor(((event.clientY - rect.top - y0) / boardSize) * gridSize);
+  if (x < 0 || y < 0 || x >= gridSize || y >= gridSize) return null;
+  return { x, y };
+}
+
+function applyAt(point) {
+  if (!point || isBearingHole(point.x, point.y)) return;
+  const key = `${point.x}:${point.y}`;
+  if (key === lastTouched) return;
+  lastTouched = key;
+
+  if (tool === "paint") {
+    if (cells[point.y][point.x] !== HOLE) cells[point.y][point.x] = selectedColor;
+  } else if (tool === "erase") {
+    if (cells[point.y][point.x] !== HOLE) cells[point.y][point.x] = WHITE;
+  } else if (tool === "toggle") {
+    cells[point.y][point.x] = cells[point.y][point.x] === HOLE ? WHITE : HOLE;
+  }
+  draw();
+}
+
+function setGridSize(nextSize) {
+  const previous = cloneGrid();
+  gridSize = nextSize;
+  cells = makeGrid();
+  const min = Math.min(nextSize, previous.length);
+  const offsetNew = Math.floor((nextSize - min) / 2);
+  const offsetOld = Math.floor((previous.length - min) / 2);
+  for (let y = 0; y < min; y += 1) {
+    for (let x = 0; x < min; x += 1) {
+      cells[y + offsetNew][x + offsetNew] = previous[y + offsetOld][x + offsetOld];
+    }
+  }
+  restoreHoleLock();
+  draw();
+}
+
+function createExportCanvas() {
+  const exportCanvas = document.createElement("canvas");
+  exportCanvas.width = 2400;
+  exportCanvas.height = 2400;
+  const exportCtx = exportCanvas.getContext("2d");
+  drawTo(exportCtx, exportCanvas.width, exportCanvas.height, {
+    numbered: showNumbersInput.checked,
+    contrast: true,
+  });
+  return exportCanvas;
+}
+
+function saveDataUrl(dataUrl) {
+  const link = document.createElement("a");
+  link.download = "deform-spinner-plan.png";
+  link.href = dataUrl;
+  link.style.display = "none";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  statusText.textContent = "그림 저장을 시작했습니다.";
+}
+
+function downloadPng() {
+  const exportCanvas = createExportCanvas();
+  if (!exportCanvas.toBlob) {
+    saveDataUrl(exportCanvas.toDataURL("image/png"));
+    return;
+  }
+
+  exportCanvas.toBlob((blob) => {
+    if (!blob) {
+      saveDataUrl(exportCanvas.toDataURL("image/png"));
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.download = "deform-spinner-plan.png";
+    link.href = url;
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+    statusText.textContent = "그림 저장을 시작했습니다.";
+  }, "image/png");
+}
+
+async function sharePng() {
+  const exportCanvas = createExportCanvas();
+  const blob = await new Promise((resolve) => exportCanvas.toBlob(resolve, "image/png"));
+  if (!blob || typeof File === "undefined") {
+    downloadPng();
+    return;
+  }
+
+  const file = new File([blob], "deform-spinner-plan.png", { type: "image/png" });
+  if (!navigator.share || !navigator.canShare?.({ files: [file] })) {
+    downloadPng();
+    return;
+  }
+
+  try {
+    await navigator.share({
+      title: "디폼블럭 피젯 스피너 설계도",
+      files: [file],
+    });
+    statusText.textContent = "설계도를 공유했습니다.";
+  } catch (error) {
+    if (error?.name !== "AbortError") downloadPng();
+  }
+}
+
+function printPlan() {
+  const dataUrl = createExportCanvas().toDataURL("image/png");
+  const frame = document.createElement("iframe");
+  frame.className = "print-frame";
+  frame.title = "인쇄용 설계도";
+  document.body.appendChild(frame);
+
+  const printDoc = frame.contentDocument || frame.contentWindow.document;
+  printDoc.open();
+  printDoc.write(`<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>디폼블럭 설계도 인쇄</title>
+  <style>
+    @page { size: A4 portrait; margin: 8mm; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #fff; }
+    body { display: grid; place-items: center; }
+    img {
+      display: block;
+      width: min(100%, ${Math.min(190, gridSize * Number(blockMmInput.value || 8))}mm);
+      max-height: 280mm;
+      object-fit: contain;
+    }
+  </style>
+</head>
+<body>
+  <img src="${dataUrl}" alt="디폼블럭 설계도">
+</body>
+</html>`);
+  printDoc.close();
+
+  const image = printDoc.querySelector("img");
+  const runPrint = () => {
+    frame.contentWindow.focus();
+    frame.contentWindow.addEventListener("afterprint", () => frame.remove(), { once: true });
+    frame.contentWindow.print();
+    statusText.textContent = "인쇄 창을 열었습니다.";
+    window.setTimeout(() => {
+      if (frame.isConnected) frame.remove();
+    }, 60000);
+  };
+
+  if (image.complete) {
+    runPrint();
+  } else {
+    image.addEventListener("load", runPrint, { once: true });
+  }
+}
+
+function updatePrintSize() {
+  const size = Math.min(190, gridSize * Number(blockMmInput.value || 8));
+  document.documentElement.style.setProperty("--print-size", `${size}mm`);
+}
+
+canvas.addEventListener("pointerdown", (event) => {
+  event.preventDefault();
+  isDrawing = true;
+  lastTouched = "";
+  canvas.setPointerCapture(event.pointerId);
+  pushHistory();
+  applyAt(pointerToCell(event));
+});
+
+canvas.addEventListener("pointermove", (event) => {
+  if (!isDrawing) return;
+  event.preventDefault();
+  applyAt(pointerToCell(event));
+});
+
+canvas.addEventListener("pointerup", () => {
+  isDrawing = false;
+  lastTouched = "";
+});
+
+canvas.addEventListener("pointercancel", () => {
+  isDrawing = false;
+  lastTouched = "";
+});
+
+document.querySelectorAll(".segment").forEach((btn) => {
+  btn.addEventListener("click", () => setTool(btn.dataset.tool));
+});
+
+colorInput.addEventListener("input", () => {
+  selectedColor = colorInput.value;
+  setTool("paint");
+  refreshPalette();
+});
+
+gridSizeInput.addEventListener("change", () => {
+  const next = Math.max(15, Math.min(31, Number(gridSizeInput.value) || 21));
+  const odd = next % 2 === 0 ? next + 1 : next;
+  gridSizeInput.value = String(odd);
+  pushHistory();
+  setGridSize(odd);
+  updatePrintSize();
+});
+
+blockMmInput.addEventListener("change", () => {
+  updatePrintSize();
+  scheduleSave();
+});
+showNumbersInput.addEventListener("change", draw);
+highContrastInput.addEventListener("change", draw);
+
+document.getElementById("undoBtn").addEventListener("click", () => {
+  const prev = history.pop();
+  if (!prev) return;
+  cells = prev;
+  restoreHoleLock();
+  draw();
+});
+
+document.getElementById("clearColorsBtn").addEventListener("click", () => {
+  pushHistory();
+  cells = cells.map((row) => row.map((cell) => (cell === HOLE ? HOLE : WHITE)));
+  restoreHoleLock();
+  draw();
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  pushHistory();
+  loadWholeBoard();
+});
+
+document.getElementById("downloadPngBtn").addEventListener("click", downloadPng);
+shareBtn.addEventListener("click", sharePng);
+document.getElementById("printBtn").addEventListener("click", () => {
+  updatePrintSize();
+  printPlan();
+});
+
+window.addEventListener("resize", queueCanvasResize);
+window.visualViewport?.addEventListener("resize", queueCanvasResize);
+if ("ResizeObserver" in window) {
+  new ResizeObserver(queueCanvasResize).observe(canvas.parentElement);
+}
+
+const restoredSavedState = loadSavedState();
+createPalette();
+setTool(tool);
+if (restoredSavedState) {
+  draw();
+  statusText.textContent = "자동 저장된 설계도를 불러왔습니다.";
+} else {
+  loadWholeBoard();
+}
+shareBtn.hidden = !("share" in navigator);
+updatePrintSize();
+queueCanvasResize();
+
+    </script>
+  </body>
+</html>
